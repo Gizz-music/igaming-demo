@@ -11,3 +11,5 @@ Thumbs.db
 !.vscode/extensions.json
 api/dist
 web/dist
+.cursor/
+AGENTS.md
