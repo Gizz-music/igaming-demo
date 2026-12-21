@@ -1,0 +1,36 @@
+# igaming-demo
+
+Портфолио-демо iGaming-платформы на play money: React, NestJS, PostgreSQL.
+
+Это учебный проект без реальных ставок и платежей. Возрастное ограничение 18+.
+
+## Стек
+
+- `web` — React + Vite
+- `api` — NestJS
+- PostgreSQL 16 — Docker Compose
+
+## Запуск окружения
+
+Нужны Node.js 22+, Docker Desktop и копия env-файла:
+
+```bash
+copy .env.example .env
+copy .env.example api\.env
+copy .env.example web\.env
+```
+
+Поднять базу, зависимости и сервисы:
+
+```bash
+npm run db:up
+npm run install:all
+npm run dev:api
+npm run dev:web
+```
+
+- API: http://localhost:3000
+- Health: http://localhost:3000/health
+- Web: http://localhost:5173
+
+Остановить Postgres: `npm run db:down`.

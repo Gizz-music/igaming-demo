@@ -1,0 +1,13 @@
+{
+  "name": "igaming-demo",
+  "private": true,
+  "description": "Play-money iGaming demo: React, NestJS, PostgreSQL",
+  "scripts": {
+    "dev:api": "npm run start:dev --prefix api",
+    "dev:web": "npm run dev --prefix web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres",
+    "install:all": "npm install --prefix api && npm install --prefix web"
+  }
+}
