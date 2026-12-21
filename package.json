@@ -8,6 +8,7 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
+    "db:migrate": "npm run db:migrate --prefix api",
     "install:all": "npm install --prefix api && npm install --prefix web"
   }
 }

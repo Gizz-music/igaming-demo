@@ -24,6 +24,7 @@ copy .env.example web\.env
 
 ```bash
 npm run db:up
+npm run db:migrate
 npm run install:all
 npm run dev:api
 npm run dev:web
