@@ -1,0 +1,47 @@
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.ui-button--primary {
+  color: #041018;
+  background: linear-gradient(135deg, #7af6ff, var(--accent) 45%, #3aa0ff);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
+}
+
+.ui-button--ghost {
+  color: var(--text-strong);
+  background: rgba(0, 229, 255, 0.06);
+  border-color: var(--line);
+}
+
+.ui-button:hover {
+  transform: translateY(-1px);
+}
+
+.ui-button--primary:hover {
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.42);
+}
+
+.ui-button--ghost:hover {
+  border-color: rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.ui-button:active {
+  transform: translateY(0);
+}

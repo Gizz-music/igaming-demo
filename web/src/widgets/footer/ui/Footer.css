@@ -1,0 +1,29 @@
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  background: rgba(5, 7, 15, 0.86);
+}
+
+.site-footer__inner {
+  width: var(--shell);
+  margin-inline: auto;
+  display: grid;
+  gap: 0.55rem;
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.site-footer__brand {
+  font-family: var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.site-footer__meta {
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}

@@ -1,0 +1,48 @@
+.health-status {
+  padding: clamp(1rem, 2.4vw, 1.35rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+
+.health-status h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(0.85rem, 0.75rem + 0.4vw, 1rem);
+}
+
+.health-status ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-status li {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+}
+
+.health-status span {
+  color: var(--text-strong);
+  font-family: var(--mono);
+}
+
+.health-status .is-up {
+  color: var(--ok);
+}
+
+.health-status .is-down,
+.health-status__error {
+  color: var(--danger);
+}
+
+.health-status__pending {
+  color: var(--text-muted);
+}
