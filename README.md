@@ -7,7 +7,7 @@
 ## Стек
 
 - `web` — React + Vite
-- `api` — NestJS
+- `api` — NestJS, TypeORM, `@nestjs/outbox`
 - PostgreSQL 16 — Docker Compose
 
 ## Запуск окружения
@@ -24,8 +24,8 @@ copy .env.example web\.env
 
 ```bash
 npm run db:up
-npm run db:migrate
 npm run install:all
+npm run db:migrate
 npm run dev:api
 npm run dev:web
 ```

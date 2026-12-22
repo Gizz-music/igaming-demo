@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { OutboxModule, OutboxStorage } from '@nestjs/outbox';
+import { fromTypeOrm, PostgresOutboxStore } from '@nestjs/outbox/postgres';
+import { DataSource } from 'typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
@@ -12,9 +15,21 @@ import { HealthModule } from './health/health.module';
       envFilePath: ['.env', '../.env'],
     }),
     DatabaseModule,
+    OutboxModule.forRoot(),
     HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: PostgresOutboxStore,
+      inject: [DataSource, OutboxStorage],
+      useFactory: (dataSource: DataSource, outboxStorage: OutboxStorage) =>
+        new PostgresOutboxStore(
+          { executor: fromTypeOrm(dataSource) },
+          outboxStorage,
+        ),
+    },
+  ],
 })
 export class AppModule {}

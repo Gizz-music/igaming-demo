@@ -1,21 +1,15 @@
-import { Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Pool } from 'pg';
-import { PG_POOL } from './database.constants';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { typeOrmOptions } from './typeorm.options';
 
-@Global()
 @Module({
-  providers: [
-    {
-      provide: PG_POOL,
+  imports: [
+    TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        return new Pool({
-          connectionString: config.getOrThrow<string>('DATABASE_URL'),
-        });
-      },
-    },
+      useFactory: (config: ConfigService) =>
+        typeOrmOptions(config.getOrThrow<string>('DATABASE_URL')),
+    }),
   ],
-  exports: [PG_POOL],
 })
 export class DatabaseModule {}
