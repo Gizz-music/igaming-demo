@@ -66,3 +66,11 @@
 .hero__hint {
   color: var(--warn);
 }
+
+.home-error {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 93, 115, 0.4);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: rgba(255, 93, 115, 0.08);
+}

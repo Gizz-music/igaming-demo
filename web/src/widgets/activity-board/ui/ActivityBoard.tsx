@@ -30,27 +30,6 @@ const games: Activity[] = [
   },
 ];
 
-const walletActions: Activity[] = [
-  {
-    id: 'balance',
-    title: 'Баланс',
-    description: 'Просмотр play money на демо-счёте.',
-    action: 'Открыть',
-  },
-  {
-    id: 'topup',
-    title: 'Пополнение',
-    description: 'Учебное зачисление без реальных платежей.',
-    action: 'Пополнить',
-  },
-  {
-    id: 'history',
-    title: 'История',
-    description: 'Лента демо-операций появится позже.',
-    action: 'Смотреть',
-  },
-];
-
 function ActivityCard({ activity }: { activity: Activity }) {
   const [soon, setSoon] = useState(false);
   const hintId = `${activity.id}-soon`;
@@ -75,47 +54,20 @@ function ActivityCard({ activity }: { activity: Activity }) {
   );
 }
 
-function ActivitySection({
-  id,
-  title,
-  lead,
-  items,
-}: {
-  id: string;
-  title: string;
-  lead: string;
-  items: Activity[];
-}) {
-  return (
-    <section id={id} className="activity-section">
-      <div className="activity-section__head">
-        <h2>{title}</h2>
-        <p>{lead}</p>
-      </div>
-      <div className="activity-grid">
-        {items.map((activity) => (
-          <ActivityCard key={activity.id} activity={activity} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function ActivityBoard() {
   return (
     <div className="activity-board">
-      <ActivitySection
-        id="games"
-        title="Игры"
-        lead="Ключевые игровые зоны. Кнопки активны визуально, логика появится позже."
-        items={games}
-      />
-      <ActivitySection
-        id="wallet"
-        title="Кошелёк"
-        lead="Демо-действия со счётом play money. Без реальных платежей."
-        items={walletActions}
-      />
+      <section id="games" className="activity-section">
+        <div className="activity-section__head">
+          <h2>Игры</h2>
+          <p>Ключевые игровые зоны. Кнопки активны визуально, логика появится позже.</p>
+        </div>
+        <div className="activity-grid">
+          {games.map((activity) => (
+            <ActivityCard key={activity.id} activity={activity} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

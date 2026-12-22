@@ -112,9 +112,11 @@
   gap: 0.25rem;
 }
 
-.site-header__hint {
-  font-size: 0.75rem;
-  color: var(--warn);
+.site-header__session {
+  font-size: 0.85rem;
+  color: var(--text-strong);
+  font-family: var(--mono);
+  white-space: nowrap;
 }
 
 @media (max-width: 52rem) {

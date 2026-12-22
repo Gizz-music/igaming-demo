@@ -8,9 +8,23 @@ const navItems = [
   { href: '#wallet', label: 'Кошелёк' },
 ] as const;
 
-export function Header() {
+type HeaderProps = {
+  playerName: string | null;
+  balance: number | null;
+  pending: boolean;
+  onLogin: () => void;
+  onLogout: () => void;
+};
+
+export function Header({
+  playerName,
+  balance,
+  pending,
+  onLogin,
+  onLogout,
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loginSoon, setLoginSoon] = useState(false);
+  const loggedIn = playerName !== null;
 
   return (
     <header className="site-header">
@@ -53,18 +67,19 @@ export function Header() {
           </nav>
 
           <div className="site-header__actions">
-            <Button
-              variant="ghost"
-              onClick={() => setLoginSoon(true)}
-              aria-describedby={loginSoon ? 'login-soon' : undefined}
-            >
-              {loginSoon ? 'Скоро' : 'Войти'}
-            </Button>
-            {loginSoon && (
-              <p id="login-soon" className="site-header__hint" role="status">
-                Вход появится позже
+            {loggedIn && (
+              <p className="site-header__session">
+                {playerName}
+                {balance !== null ? ` · ${balance}` : ''}
               </p>
             )}
+            <Button
+              variant="ghost"
+              onClick={loggedIn ? onLogout : onLogin}
+              disabled={pending}
+            >
+              {pending ? 'Подождите…' : loggedIn ? 'Выйти' : 'Войти'}
+            </Button>
           </div>
         </div>
       </div>

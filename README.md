@@ -32,6 +32,8 @@ npm run dev:web
 
 - API: http://localhost:3000
 - Health: http://localhost:3000/health
+- Демо-вход: `POST /auth/demo`
+- Кошелёк: `GET /wallet/balance`, `POST /wallet/topup`, `GET /wallet/history`
 - Web: http://localhost:5173
 
 Остановить Postgres: `npm run db:down`.
