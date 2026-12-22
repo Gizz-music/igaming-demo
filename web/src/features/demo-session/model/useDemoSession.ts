@@ -83,6 +83,24 @@ export function useDemoSession() {
     setError(null);
   }, []);
 
+  const applyBalance = useCallback((balance: number) => {
+    setAccount((current) => (current ? { ...current, balance } : current));
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (!account) {
+      return;
+    }
+
+    try {
+      const next = await fetchDemoAccount(account.userId);
+      applyAccount(next);
+      await loadHistory(next.userId);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }, [account, applyAccount, loadHistory]);
+
   const topup = useCallback(async () => {
     if (!account) {
       setError('Сначала войдите в демо');
@@ -115,5 +133,7 @@ export function useDemoSession() {
     login,
     logout,
     topup,
+    applyBalance,
+    refresh,
   };
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useDemoSession } from '../../../features/demo-session';
+import type { DemoAccount, WalletHistoryItem } from '../../../shared/api';
 import { Button } from '../../../shared/ui/button';
 import { ActivityBoard } from '../../../widgets/activity-board';
 import { Footer } from '../../../widgets/footer';
@@ -8,20 +8,39 @@ import { HealthStatus } from '../../../widgets/health-status';
 import { WalletBoard } from '../../../widgets/wallet-board';
 import './HomePage.css';
 
-export function HomePage() {
+type HomePageProps = {
+  account: DemoAccount | null;
+  history: WalletHistoryItem[];
+  pending: boolean;
+  error: string | null;
+  topupAmount: number;
+  onLogin: () => void;
+  onLogout: () => void;
+  onTopup: () => void;
+  onOpenBlackjack: () => void;
+};
+
+export function HomePage({
+  account,
+  history,
+  pending,
+  error,
+  topupAmount,
+  onLogin,
+  onLogout,
+  onTopup,
+  onOpenBlackjack,
+}: HomePageProps) {
   const [lobbySoon, setLobbySoon] = useState(false);
-  const session = useDemoSession();
 
   return (
     <div className="home">
       <Header
-        playerName={session.account?.displayName ?? null}
-        balance={session.account?.balance ?? null}
-        pending={session.pending}
-        onLogin={() => {
-          void session.login();
-        }}
-        onLogout={session.logout}
+        playerName={account?.displayName ?? null}
+        balance={account?.balance ?? null}
+        pending={pending}
+        onLogin={onLogin}
+        onLogout={onLogout}
       />
       <main className="home-main">
         <section id="lobby" className="hero">
@@ -49,23 +68,21 @@ export function HomePage() {
           )}
         </section>
 
-        {session.error && (
+        {error && (
           <p className="home-error" role="alert">
-            {session.error}
+            {error}
           </p>
         )}
 
         <HealthStatus />
-        <ActivityBoard />
+        <ActivityBoard onPlayBlackjack={onOpenBlackjack} />
         <WalletBoard
-          loggedIn={session.account !== null}
-          balance={session.account?.balance ?? null}
-          history={session.history}
-          pending={session.pending}
-          topupAmount={session.topupAmount}
-          onTopup={() => {
-            void session.topup();
-          }}
+          loggedIn={account !== null}
+          balance={account?.balance ?? null}
+          history={history}
+          pending={pending}
+          topupAmount={topupAmount}
+          onTopup={onTopup}
         />
       </main>
       <Footer />

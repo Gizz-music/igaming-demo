@@ -8,4 +8,19 @@ export type {
   WalletHistory,
   WalletHistoryItem,
 } from './wallet';
+export {
+  fetchBlackjackRound,
+  hitBlackjack,
+  standBlackjack,
+  startBlackjackRound,
+} from './blackjack';
+export type {
+  BlackjackCard,
+  BlackjackRound,
+  BlackjackRoundResponse,
+  BlackjackRoundResult,
+  BlackjackRoundStatus,
+  CardRank,
+  CardSuit,
+} from './blackjack';
 export { ApiError } from './http';

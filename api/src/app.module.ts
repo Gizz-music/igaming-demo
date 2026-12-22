@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { BlackjackModule } from './blackjack/blackjack.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { WalletModule } from './wallet/wallet.module';
@@ -21,6 +22,7 @@ import { WalletModule } from './wallet/wallet.module';
     HealthModule,
     AuthModule,
     WalletModule,
+    BlackjackModule,
   ],
   controllers: [AppController],
   providers: [

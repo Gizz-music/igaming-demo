@@ -1,0 +1,149 @@
+.bj-table {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.bj-table__head {
+  display: grid;
+  gap: 0.7rem;
+  padding: clamp(1.2rem, 3.5vw, 2.2rem);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 0.25rem);
+  background:
+    linear-gradient(135deg, rgba(0, 229, 255, 0.1), transparent 38%),
+    linear-gradient(320deg, rgba(255, 43, 214, 0.08), transparent 36%),
+    var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.bj-table__kicker {
+  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.bj-table h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.1rem + 2.6vw, 2.6rem);
+}
+
+.bj-table__head p,
+.bj-hand__empty {
+  color: var(--text-muted);
+}
+
+.bj-table__hint {
+  color: var(--warn);
+}
+
+.bj-table__error {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 93, 115, 0.4);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: rgba(255, 93, 115, 0.08);
+}
+
+.bj-table__felt {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2.4vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(0, 229, 255, 0.07), transparent 42%),
+    var(--glass);
+  box-shadow: var(--shadow);
+}
+
+.bj-hand {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bj-hand__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bj-hand h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.bj-hand__meta p {
+  color: var(--text-strong);
+  font-family: var(--mono);
+}
+
+.bj-hand__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  min-height: 4.4rem;
+}
+
+.bj-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.1rem;
+  min-height: 4.2rem;
+  padding: 0.4rem;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  border-radius: 0.7rem;
+  background: #f4f8ff;
+  color: #102033;
+  font-family: var(--mono);
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+.bj-card--red {
+  color: #c81e4a;
+}
+
+.bj-card--hidden {
+  background:
+    linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(255, 43, 214, 0.22)),
+    #0a1220;
+  color: var(--accent);
+}
+
+.bj-table__result {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(184, 255, 60, 0.35);
+  border-radius: var(--radius);
+  color: var(--ok);
+  background: rgba(184, 255, 60, 0.08);
+}
+
+.bj-table__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.bj-bet {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.bj-bet input {
+  min-height: 2.6rem;
+  width: 7.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: rgba(0, 229, 255, 0.06);
+  color: var(--text-strong);
+  font: inherit;
+}

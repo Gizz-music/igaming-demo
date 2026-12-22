@@ -62,6 +62,11 @@
   text-transform: uppercase;
 }
 
+.activity-card__tag--live {
+  border-color: rgba(0, 229, 255, 0.45);
+  color: var(--accent);
+}
+
 .activity-card .ui-button {
   margin-top: auto;
 }

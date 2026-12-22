@@ -9,7 +9,7 @@ type Activity = {
   action: string;
 };
 
-const games: Activity[] = [
+const stubGames: Activity[] = [
   {
     id: 'slots',
     title: 'Слоты',
@@ -22,15 +22,9 @@ const games: Activity[] = [
     description: 'Европейское колесо в демо-режиме.',
     action: 'Играть',
   },
-  {
-    id: 'blackjack',
-    title: 'Блэкджек',
-    description: 'Классическая партия против дилера.',
-    action: 'Играть',
-  },
 ];
 
-function ActivityCard({ activity }: { activity: Activity }) {
+function StubCard({ activity }: { activity: Activity }) {
   const [soon, setSoon] = useState(false);
   const hintId = `${activity.id}-soon`;
 
@@ -54,18 +48,28 @@ function ActivityCard({ activity }: { activity: Activity }) {
   );
 }
 
-export function ActivityBoard() {
+type ActivityBoardProps = {
+  onPlayBlackjack: () => void;
+};
+
+export function ActivityBoard({ onPlayBlackjack }: ActivityBoardProps) {
   return (
     <div className="activity-board">
       <section id="games" className="activity-section">
         <div className="activity-section__head">
           <h2>Игры</h2>
-          <p>Ключевые игровые зоны. Кнопки активны визуально, логика появится позже.</p>
+          <p>Слоты и рулетка пока заглушки. Блэкджек уже можно открыть на play money.</p>
         </div>
         <div className="activity-grid">
-          {games.map((activity) => (
-            <ActivityCard key={activity.id} activity={activity} />
+          {stubGames.map((activity) => (
+            <StubCard key={activity.id} activity={activity} />
           ))}
+          <article className="activity-card">
+            <p className="activity-card__tag activity-card__tag--live">play money</p>
+            <h3>Блэкджек</h3>
+            <p>Классическая партия против дилера.</p>
+            <Button onClick={onPlayBlackjack}>Играть</Button>
+          </article>
         </div>
       </section>
     </div>

@@ -176,6 +176,67 @@ export class WalletService {
     }
   }
 
+  async lockWallet(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<WalletEntity> {
+    const wallet = await manager.findOne(WalletEntity, {
+      where: { userId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!wallet) {
+      throw new ApiException(
+        HttpStatus.NOT_FOUND,
+        'WALLET_NOT_FOUND',
+        'Кошелёк не найден',
+      );
+    }
+    return wallet;
+  }
+
+  async readBalance(manager: EntityManager, walletId: string): Promise<number> {
+    return this.sumBalance(walletId, manager);
+  }
+
+  async postGameEntry(
+    manager: EntityManager,
+    wallet: WalletEntity,
+    chips: number,
+    entryType: 'bet' | 'payout',
+    idempotencyKey: string,
+  ): Promise<number> {
+    const existing = await manager.findOne(LedgerEntryEntity, {
+      where: { idempotencyKey },
+    });
+
+    if (existing) {
+      this.assertSameWallet(existing.walletId, wallet.id);
+      return this.sumBalance(wallet.id, manager);
+    }
+
+    if (entryType === 'bet') {
+      const balance = await this.sumBalance(wallet.id, manager);
+      if (balance < chips) {
+        throw new ApiException(
+          HttpStatus.CONFLICT,
+          'INSUFFICIENT_FUNDS',
+          'Недостаточно фишек',
+        );
+      }
+    }
+
+    await manager.save(
+      manager.create(LedgerEntryEntity, {
+        walletId: wallet.id,
+        amount: String(entryType === 'bet' ? -chips : chips),
+        entryType,
+        idempotencyKey,
+      }),
+    );
+
+    return this.sumBalance(wallet.id, manager);
+  }
+
   private async requireWallet(userId: string): Promise<WalletEntity> {
     const wallet = await this.wallets.findOne({ where: { userId } });
     if (!wallet) {

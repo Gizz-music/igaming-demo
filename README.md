@@ -34,6 +34,7 @@ npm run dev:web
 - Health: http://localhost:3000/health
 - Демо-вход: `POST /auth/demo`
 - Кошелёк: `GET /wallet/balance`, `POST /wallet/topup`, `GET /wallet/history`
+- Блэкджек: `GET /blackjack/round`, `POST /blackjack/round`, `POST /blackjack/hit`, `POST /blackjack/stand`
 - Web: http://localhost:5173
 
 Остановить Postgres: `npm run db:down`.

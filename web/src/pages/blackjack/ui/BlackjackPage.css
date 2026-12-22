@@ -1,0 +1,22 @@
+.bj-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.bj-page__main {
+  width: var(--shell);
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(1.1rem, 3vw, 1.6rem);
+  padding-block: clamp(1.25rem, 4vw, 2.75rem);
+  flex: 1;
+}
+
+.bj-page__error {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 93, 115, 0.4);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: rgba(255, 93, 115, 0.08);
+}
