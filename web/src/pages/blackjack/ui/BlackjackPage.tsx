@@ -1,6 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useBlackjack } from '../../../features/play-blackjack';
 import type { DemoAccount } from '../../../shared/api';
-import { Button } from '../../../shared/ui/button';
 import { BlackjackTable } from '../../../widgets/blackjack-table';
 import { Footer } from '../../../widgets/footer';
 import { Header } from '../../../widgets/header';
@@ -13,7 +13,6 @@ type BlackjackPageProps = {
   onLogin: () => void;
   onLogout: () => void;
   onBalanceChange: (balance: number) => void;
-  onBack: () => void;
 };
 
 export function BlackjackPage({
@@ -23,7 +22,6 @@ export function BlackjackPage({
   onLogin,
   onLogout,
   onBalanceChange,
-  onBack,
 }: BlackjackPageProps) {
   const game = useBlackjack(account?.userId ?? null, onBalanceChange);
 
@@ -35,12 +33,11 @@ export function BlackjackPage({
         pending={sessionPending}
         onLogin={onLogin}
         onLogout={onLogout}
-        onHome={onBack}
       />
       <main className="bj-page__main">
-        <Button variant="ghost" onClick={onBack}>
+        <Link className="ui-button ui-button--ghost" to="/">
           В лобби
-        </Button>
+        </Link>
         {sessionError && (
           <p className="bj-page__error" role="alert">
             {sessionError}
@@ -63,6 +60,12 @@ export function BlackjackPage({
           }}
           onStand={() => {
             void game.stand();
+          }}
+          onDouble={() => {
+            void game.double();
+          }}
+          onSplit={() => {
+            void game.split();
           }}
         />
       </main>

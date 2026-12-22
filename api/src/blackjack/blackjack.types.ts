@@ -34,6 +34,30 @@ export const ROUND_RESULTS = [
 ] as const;
 export type BlackjackRoundResult = (typeof ROUND_RESULTS)[number];
 
+export const HAND_STATUSES = ['playing', 'stood', 'busted', 'done'] as const;
+export type BlackjackHandStatus = (typeof HAND_STATUSES)[number];
+
+export const BLACKJACK_ACTIONS = ['hit', 'stand', 'double', 'split'] as const;
+export type BlackjackActionType = (typeof BLACKJACK_ACTIONS)[number];
+
+export type BlackjackHand = {
+  cards: BlackjackCard[];
+  bet: number;
+  status: BlackjackHandStatus;
+  fromSplit: boolean;
+  result: BlackjackRoundResult | null;
+  payout: number;
+};
+
+export type BlackjackHandView = {
+  cards: BlackjackCard[];
+  bet: number;
+  status: BlackjackHandStatus;
+  score: number;
+  result: BlackjackRoundResult | null;
+  payout: number;
+};
+
 export type BlackjackRoundView = {
   id: string;
   bet: number;
@@ -43,6 +67,12 @@ export type BlackjackRoundView = {
   dealerHoleHidden: boolean;
   playerScore: number;
   dealerScore: number;
+  hands: BlackjackHandView[];
+  activeHandIndex: number;
+  canHit: boolean;
+  canStand: boolean;
+  canDouble: boolean;
+  canSplit: boolean;
   result: BlackjackRoundResult | null;
   payout: number;
   balance: number;

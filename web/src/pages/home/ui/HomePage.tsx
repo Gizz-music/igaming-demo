@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import type { DemoAccount, WalletHistoryItem } from '../../../shared/api';
-import { Button } from '../../../shared/ui/button';
 import { ActivityBoard } from '../../../widgets/activity-board';
 import { Footer } from '../../../widgets/footer';
 import { Header } from '../../../widgets/header';
@@ -17,7 +15,6 @@ type HomePageProps = {
   onLogin: () => void;
   onLogout: () => void;
   onTopup: () => void;
-  onOpenBlackjack: () => void;
 };
 
 export function HomePage({
@@ -29,10 +26,7 @@ export function HomePage({
   onLogin,
   onLogout,
   onTopup,
-  onOpenBlackjack,
 }: HomePageProps) {
-  const [lobbySoon, setLobbySoon] = useState(false);
-
   return (
     <div className="home">
       <Header
@@ -51,21 +45,10 @@ export function HomePage({
             учебные активности без реальных ставок.
           </p>
           <div className="hero__actions">
-            <Button
-              onClick={() => setLobbySoon(true)}
-              aria-describedby={lobbySoon ? 'lobby-soon' : undefined}
-            >
-              {lobbySoon ? 'Скоро' : 'Открыть лобби'}
-            </Button>
             <a className="hero__link" href="#games">
               Смотреть игры
             </a>
           </div>
-          {lobbySoon && (
-            <p id="lobby-soon" className="hero__hint" role="status">
-              Игровое лобби появится в следующих версиях демо.
-            </p>
-          )}
         </section>
 
         {error && (
@@ -75,7 +58,7 @@ export function HomePage({
         )}
 
         <HealthStatus />
-        <ActivityBoard onPlayBlackjack={onOpenBlackjack} />
+        <ActivityBoard />
         <WalletBoard
           loggedIn={account !== null}
           balance={account?.balance ?? null}

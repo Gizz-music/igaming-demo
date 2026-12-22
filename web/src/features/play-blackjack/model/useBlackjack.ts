@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_BET, MAX_BET, MIN_BET } from '../../../entities/blackjack';
 import {
   ApiError,
+  doubleBlackjack,
   fetchBlackjackRound,
   hitBlackjack,
+  splitBlackjack,
   standBlackjack,
   startBlackjackRound,
   type BlackjackRound,
@@ -16,6 +18,10 @@ function errorMessage(error: unknown): string {
   return 'Не удалось выполнить запрос';
 }
 
+function nextKey(current: string | null): string {
+  return current ?? crypto.randomUUID();
+}
+
 export function useBlackjack(
   userId: string | null,
   onBalanceChange: (balance: number) => void,
@@ -25,6 +31,11 @@ export function useBlackjack(
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const startKey = useRef<string | null>(null);
+  const hitKey = useRef<string | null>(null);
+  const standKey = useRef<string | null>(null);
+  const doubleKey = useRef<string | null>(null);
+  const splitKey = useRef<string | null>(null);
 
   const applyRound = useCallback(
     (next: BlackjackRound) => {
@@ -34,7 +45,17 @@ export function useBlackjack(
     [onBalanceChange],
   );
 
+  const clearKeys = useCallback(() => {
+    startKey.current = null;
+    hitKey.current = null;
+    standKey.current = null;
+    doubleKey.current = null;
+    splitKey.current = null;
+  }, []);
+
   useEffect(() => {
+    clearKeys();
+
     if (!userId) {
       return;
     }
@@ -64,7 +85,7 @@ export function useBlackjack(
     return () => {
       cancelled = true;
     };
-  }, [onBalanceChange, userId]);
+  }, [clearKeys, onBalanceChange, userId]);
 
   const start = useCallback(async () => {
     if (!userId) {
@@ -79,59 +100,61 @@ export function useBlackjack(
 
     setBusy(true);
     setError(null);
+    startKey.current = nextKey(startKey.current);
     try {
-      applyRound(await startBlackjackRound(userId, bet, crypto.randomUUID()));
+      applyRound(await startBlackjackRound(userId, bet, startKey.current));
+      startKey.current = null;
     } catch (err) {
       setError(errorMessage(err));
+      if (err instanceof ApiError && err.code === 'IDEMPOTENCY_CONFLICT') {
+        const current = await fetchBlackjackRound(userId);
+        if (current.round) {
+          applyRound(current.round);
+        }
+        startKey.current = null;
+      }
     } finally {
       setBusy(false);
     }
   }, [applyRound, bet, userId]);
 
-  const hit = useCallback(async () => {
-    if (!userId) {
-      setError('Сначала войдите в демо');
-      return;
-    }
+  const runAction = useCallback(
+    async (
+      keyRef: { current: string | null },
+      action: (id: string, key: string) => Promise<BlackjackRound>,
+    ) => {
+      if (!userId) {
+        setError('Сначала войдите в демо');
+        return;
+      }
 
-    setBusy(true);
-    setError(null);
-    try {
-      applyRound(await hitBlackjack(userId));
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }, [applyRound, userId]);
-
-  const stand = useCallback(async () => {
-    if (!userId) {
-      setError('Сначала войдите в демо');
-      return;
-    }
-
-    setBusy(true);
-    setError(null);
-    try {
-      applyRound(await standBlackjack(userId));
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }, [applyRound, userId]);
+      setBusy(true);
+      setError(null);
+      keyRef.current = nextKey(keyRef.current);
+      try {
+        applyRound(await action(userId, keyRef.current));
+        keyRef.current = null;
+      } catch (err) {
+        setError(errorMessage(err));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [applyRound, userId],
+  );
 
   return {
-    round: userId ? round : null,
+    round: userId && loadedUserId === userId ? round : null,
     bet,
     pending: busy || (userId !== null && loadedUserId !== userId),
-    error,
+    error: loadedUserId === userId ? error : null,
     minBet: MIN_BET,
     maxBet: MAX_BET,
     setBet,
     start,
-    hit,
-    stand,
+    hit: () => runAction(hitKey, hitBlackjack),
+    stand: () => runAction(standKey, standBlackjack),
+    double: () => runAction(doubleKey, doubleBlackjack),
+    split: () => runAction(splitKey, splitBlackjack),
   };
 }

@@ -1,0 +1,104 @@
+.slots-machine {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.slots-machine__head {
+  display: grid;
+  gap: 0.7rem;
+  padding: clamp(1.2rem, 3.5vw, 2.2rem);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 0.25rem);
+  background:
+    linear-gradient(135deg, rgba(0, 229, 255, 0.1), transparent 38%),
+    linear-gradient(320deg, rgba(255, 43, 214, 0.08), transparent 36%),
+    var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.slots-machine__kicker {
+  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.slots-machine h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.1rem + 2.6vw, 2.6rem);
+}
+
+.slots-machine__head p {
+  color: var(--text-muted);
+}
+
+.slots-machine__hint {
+  color: var(--warn);
+}
+
+.slots-machine__error {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 93, 115, 0.4);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: rgba(255, 93, 115, 0.08);
+}
+
+.slots-machine__reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: clamp(1rem, 2.4vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(0, 229, 255, 0.07), transparent 42%),
+    var(--glass);
+  box-shadow: var(--shadow);
+}
+
+.slots-reel {
+  display: grid;
+  place-items: center;
+  min-height: 6.5rem;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  border-radius: 0.8rem;
+  background: rgba(4, 10, 20, 0.72);
+  color: var(--text-strong);
+  font-family: var(--display);
+  letter-spacing: 0.06em;
+}
+
+.slots-machine__result {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(184, 255, 60, 0.35);
+  border-radius: var(--radius);
+  color: var(--ok);
+  background: rgba(184, 255, 60, 0.08);
+}
+
+.slots-machine__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.slots-bet {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.slots-bet input {
+  min-height: 2.6rem;
+  width: 7.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: rgba(0, 229, 255, 0.06);
+  color: var(--text-strong);
+  font: inherit;
+}

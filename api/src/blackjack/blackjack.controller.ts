@@ -34,19 +34,59 @@ export class BlackjackController {
     return this.blackjackService.startRound(
       request.userId,
       dto,
-      idempotencyKey?.trim() || randomUUID(),
+      this.readKey(idempotencyKey),
     );
   }
 
   @Post('hit')
   @HttpCode(HttpStatus.OK)
-  hit(@Req() request: DemoRequest) {
-    return this.blackjackService.hit(request.userId);
+  hit(
+    @Req() request: DemoRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.blackjackService.hit(
+      request.userId,
+      this.readKey(idempotencyKey),
+    );
   }
 
   @Post('stand')
   @HttpCode(HttpStatus.OK)
-  stand(@Req() request: DemoRequest) {
-    return this.blackjackService.stand(request.userId);
+  stand(
+    @Req() request: DemoRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.blackjackService.stand(
+      request.userId,
+      this.readKey(idempotencyKey),
+    );
+  }
+
+  @Post('double')
+  @HttpCode(HttpStatus.OK)
+  double(
+    @Req() request: DemoRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.blackjackService.double(
+      request.userId,
+      this.readKey(idempotencyKey),
+    );
+  }
+
+  @Post('split')
+  @HttpCode(HttpStatus.OK)
+  split(
+    @Req() request: DemoRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.blackjackService.split(
+      request.userId,
+      this.readKey(idempotencyKey),
+    );
+  }
+
+  private readKey(idempotencyKey?: string): string {
+    return idempotencyKey?.trim() || randomUUID();
   }
 }

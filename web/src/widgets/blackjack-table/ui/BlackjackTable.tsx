@@ -19,6 +19,8 @@ type BlackjackTableProps = {
   onStart: () => void;
   onHit: () => void;
   onStand: () => void;
+  onDouble: () => void;
+  onSplit: () => void;
 };
 
 function CardView({ card }: { card: BlackjackCard }) {
@@ -53,9 +55,12 @@ export function BlackjackTable({
   onStart,
   onHit,
   onStand,
+  onDouble,
+  onSplit,
 }: BlackjackTableProps) {
   const playing = round?.status === 'player_turn';
   const canBet = loggedIn && !playing && !pending;
+  const hands = round?.hands ?? [];
 
   return (
     <section className="bj-table">
@@ -63,8 +68,10 @@ export function BlackjackTable({
         <p className="bj-table__kicker">play money · против дилера</p>
         <h1>Блэкджек</h1>
         <p>
-          Одна колода, Hit и Stand. Дилер останавливается на 17, включая soft 17.
-          Ставка от {minBet} до {maxBet} фишек.
+          Одна колода, Hit, Stand, Double и Split. Дилер останавливается на 17,
+          включая soft 17. Ставка от {minBet} до {maxBet} фишек. Split только
+          для двух карт одного ранга, без повторного split и без double после
+          split. Тузы после split получают по одной карте.
         </p>
       </div>
 
@@ -95,18 +102,54 @@ export function BlackjackTable({
           </div>
         </div>
 
-        <div className="bj-hand">
-          <div className="bj-hand__meta">
-            <h2>Игрок</h2>
-            <p>{round ? `Счёт: ${round.playerScore}` : 'Счёт: —'}</p>
+        {hands.length > 1 ? (
+          hands.map((hand, index) => (
+            <div
+              key={`hand-${index}`}
+              className={
+                playing && round?.activeHandIndex === index
+                  ? 'bj-hand bj-hand--active'
+                  : 'bj-hand'
+              }
+            >
+              <div className="bj-hand__meta">
+                <h2>Рука {index + 1}</h2>
+                <p>
+                  Счёт: {hand.score} · ставка {hand.bet}
+                </p>
+              </div>
+              <div className="bj-hand__cards">
+                {hand.cards.map((card, cardIndex) => (
+                  <CardView
+                    key={`${card.rank}${card.suit}${cardIndex}`}
+                    card={card}
+                  />
+                ))}
+              </div>
+              {round?.status === 'finished' && hand.result && (
+                <p className="bj-hand__empty">
+                  {resultLabel(hand.result)}
+                  {hand.payout > 0 ? ` · +${hand.payout}` : ''}
+                </p>
+              )}
+            </div>
+          ))
+        ) : (
+          <div className="bj-hand">
+            <div className="bj-hand__meta">
+              <h2>Игрок</h2>
+              <p>{round ? `Счёт: ${round.playerScore}` : 'Счёт: —'}</p>
+            </div>
+            <div className="bj-hand__cards">
+              {round?.playerCards.map((card, index) => (
+                <CardView key={`${card.rank}${card.suit}${index}`} card={card} />
+              ))}
+              {!round && (
+                <p className="bj-hand__empty">Сделайте ставку, чтобы начать раунд</p>
+              )}
+            </div>
           </div>
-          <div className="bj-hand__cards">
-            {round?.playerCards.map((card, index) => (
-              <CardView key={`${card.rank}${card.suit}${index}`} card={card} />
-            ))}
-            {!round && <p className="bj-hand__empty">Сделайте ставку, чтобы начать раунд</p>}
-          </div>
-        </div>
+        )}
       </div>
 
       {round?.status === 'finished' && round.result && (
@@ -132,12 +175,30 @@ export function BlackjackTable({
         <Button onClick={onStart} disabled={!canBet}>
           {pending ? 'Подождите…' : 'Раздать'}
         </Button>
-        <Button onClick={onHit} disabled={!playing || pending} variant="ghost">
+        <Button
+          onClick={onHit}
+          disabled={!round?.canHit || pending}
+          variant="ghost"
+        >
           Hit
         </Button>
-        <Button onClick={onStand} disabled={!playing || pending} variant="ghost">
+        <Button
+          onClick={onStand}
+          disabled={!round?.canStand || pending}
+          variant="ghost"
+        >
           Stand
         </Button>
+        {round?.canDouble && (
+          <Button onClick={onDouble} disabled={pending} variant="ghost">
+            Double
+          </Button>
+        )}
+        {round?.canSplit && (
+          <Button onClick={onSplit} disabled={pending} variant="ghost">
+            Split
+          </Button>
+        )}
       </div>
     </section>
   );

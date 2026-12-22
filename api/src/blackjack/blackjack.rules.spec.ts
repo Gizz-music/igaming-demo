@@ -1,19 +1,39 @@
 import {
+  canDoubleHand,
+  canSplitHand,
   createDeck,
   handValue,
   isBlackjack,
   isBust,
+  isPair,
   playDealer,
+  settleHands,
   settleRound,
   shuffleDeck,
+  summarizeHands,
 } from './blackjack.rules';
-import type { BlackjackCard } from './blackjack.types';
+import type { BlackjackCard, BlackjackHand } from './blackjack.types';
 
 function card(
   rank: BlackjackCard['rank'],
   suit: BlackjackCard['suit'] = 'spades',
 ): BlackjackCard {
   return { rank, suit };
+}
+
+function hand(
+  cards: BlackjackCard[],
+  extras: Partial<BlackjackHand> = {},
+): BlackjackHand {
+  return {
+    cards,
+    bet: 50,
+    status: 'playing',
+    fromSplit: false,
+    result: null,
+    payout: 0,
+    ...extras,
+  };
 }
 
 describe('blackjack rules', () => {
@@ -90,5 +110,58 @@ describe('blackjack rules', () => {
         50,
       ),
     ).toEqual({ result: 'player_win', payout: 100 });
+  });
+
+  it('allows double only on the first two cards of an unsplit hand', () => {
+    expect(canDoubleHand(hand([card('5'), card('6')]), false)).toBe(true);
+    expect(canDoubleHand(hand([card('5'), card('6'), card('2')]), false)).toBe(
+      false,
+    );
+    expect(
+      canDoubleHand(hand([card('5'), card('6')], { fromSplit: true }), true),
+    ).toBe(false);
+  });
+
+  it('allows split only for two cards of the same rank', () => {
+    expect(isPair([card('8'), card('8', 'hearts')])).toBe(true);
+    expect(isPair([card('10'), card('K')])).toBe(false);
+    expect(canSplitHand(hand([card('9'), card('9', 'clubs')]), 1, false)).toBe(
+      true,
+    );
+    expect(canSplitHand(hand([card('9'), card('8')]), 1, false)).toBe(false);
+    expect(canSplitHand(hand([card('9'), card('9', 'clubs')]), 2, true)).toBe(
+      false,
+    );
+  });
+
+  it('pays doubled bets 1:1 and split blackjack as a regular win', () => {
+    expect(
+      settleRound(
+        [card('5'), card('6'), card('10')],
+        [card('10'), card('7')],
+        100,
+      ),
+    ).toEqual({ result: 'player_win', payout: 200 });
+
+    const splitHands = settleHands(
+      [
+        hand([card('A'), card('K')], { fromSplit: true, bet: 50 }),
+        hand([card('A'), card('9')], { fromSplit: true, bet: 50 }),
+      ],
+      [card('10'), card('8')],
+    );
+
+    expect(splitHands[0]).toMatchObject({
+      result: 'player_win',
+      payout: 100,
+    });
+    expect(splitHands[1]).toMatchObject({
+      result: 'player_win',
+      payout: 100,
+    });
+    expect(summarizeHands(splitHands)).toEqual({
+      result: 'player_win',
+      payout: 200,
+    });
   });
 });

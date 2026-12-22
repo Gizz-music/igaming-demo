@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { BlackjackModule } from './blackjack/blackjack.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { SlotsModule } from './slots/slots.module';
 import { WalletModule } from './wallet/wallet.module';
 
 @Module({
@@ -23,6 +24,7 @@ import { WalletModule } from './wallet/wallet.module';
     AuthModule,
     WalletModule,
     BlackjackModule,
+    SlotsModule,
   ],
   controllers: [AppController],
   providers: [

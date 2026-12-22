@@ -8,6 +8,7 @@ import {
   CARD_RANKS,
   CARD_SUITS,
   type BlackjackCard,
+  type BlackjackHand,
   type BlackjackRoundResult,
   type CardRank,
 } from './blackjack.types';
@@ -86,6 +87,35 @@ export function isBust(cards: BlackjackCard[]): boolean {
   return handValue(cards) > BLACKJACK_SCORE;
 }
 
+export function isPair(cards: BlackjackCard[]): boolean {
+  return cards.length === INITIAL_HAND_SIZE && cards[0].rank === cards[1].rank;
+}
+
+export function canDoubleHand(
+  hand: BlackjackHand,
+  fromSplitRound: boolean,
+): boolean {
+  return (
+    !fromSplitRound &&
+    !hand.fromSplit &&
+    hand.status === 'playing' &&
+    hand.cards.length === INITIAL_HAND_SIZE
+  );
+}
+
+export function canSplitHand(
+  hand: BlackjackHand,
+  handsCount: number,
+  fromSplitRound: boolean,
+): boolean {
+  return (
+    !fromSplitRound &&
+    handsCount === 1 &&
+    hand.status === 'playing' &&
+    isPair(hand.cards)
+  );
+}
+
 export function playDealer(
   dealerCards: BlackjackCard[],
   deck: BlackjackCard[],
@@ -106,8 +136,10 @@ export function settleRound(
   playerCards: BlackjackCard[],
   dealerCards: BlackjackCard[],
   bet: number,
+  options: { allowBlackjackPayout?: boolean } = {},
 ): { result: BlackjackRoundResult; payout: number } {
-  const playerBlackjack = isBlackjack(playerCards);
+  const allowBlackjackPayout = options.allowBlackjackPayout ?? true;
+  const playerBlackjack = allowBlackjackPayout && isBlackjack(playerCards);
   const dealerBlackjack = isBlackjack(dealerCards);
 
   if (playerBlackjack && dealerBlackjack) {
@@ -137,4 +169,44 @@ export function settleRound(
   }
 
   return { result: 'push', payout: bet };
+}
+
+export function settleHands(
+  hands: BlackjackHand[],
+  dealerCards: BlackjackCard[],
+): BlackjackHand[] {
+  return hands.map((hand) => {
+    const settled = settleRound(hand.cards, dealerCards, hand.bet, {
+      allowBlackjackPayout: !hand.fromSplit,
+    });
+    return {
+      ...hand,
+      status: 'done',
+      result: settled.result,
+      payout: settled.payout,
+    };
+  });
+}
+
+export function summarizeHands(hands: BlackjackHand[]): {
+  result: BlackjackRoundResult;
+  payout: number;
+} {
+  const payout = hands.reduce((sum, hand) => sum + hand.payout, 0);
+  const wagered = hands.reduce((sum, hand) => sum + hand.bet, 0);
+
+  if (hands.length === 1 && hands[0].result) {
+    return { result: hands[0].result, payout };
+  }
+  if (payout > wagered) {
+    return { result: 'player_win', payout };
+  }
+  if (payout === wagered) {
+    return { result: 'push', payout };
+  }
+  return { result: 'dealer_win', payout };
+}
+
+export function shouldPlayDealer(hands: BlackjackHand[]): boolean {
+  return hands.some((hand) => !isBust(hand.cards));
 }

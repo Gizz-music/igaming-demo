@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import type {
   BlackjackCard,
+  BlackjackHand,
   BlackjackRoundResult,
   BlackjackRoundStatus,
 } from '../../blackjack/blackjack.types';
@@ -33,6 +34,15 @@ export class BlackjackRoundEntity {
 
   @Column({ name: 'remaining_deck', type: 'jsonb' })
   remainingDeck: BlackjackCard[];
+
+  @Column({ type: 'jsonb' })
+  hands: BlackjackHand[];
+
+  @Column({ name: 'active_hand_index', type: 'int' })
+  activeHandIndex: number;
+
+  @Column({ name: 'from_split', type: 'boolean' })
+  fromSplit: boolean;
 
   @Column({ type: 'text', nullable: true })
   result: BlackjackRoundResult | null;

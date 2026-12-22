@@ -29,6 +29,17 @@ export type BlackjackRoundResult =
   | 'dealer_win'
   | 'push';
 
+export type BlackjackHandStatus = 'playing' | 'stood' | 'busted' | 'done';
+
+export type BlackjackHand = {
+  cards: BlackjackCard[];
+  bet: number;
+  status: BlackjackHandStatus;
+  score: number;
+  result: BlackjackRoundResult | null;
+  payout: number;
+};
+
 export type BlackjackRound = {
   id: string;
   bet: number;
@@ -38,6 +49,12 @@ export type BlackjackRound = {
   dealerHoleHidden: boolean;
   playerScore: number;
   dealerScore: number;
+  hands: BlackjackHand[];
+  activeHandIndex: number;
+  canHit: boolean;
+  canStand: boolean;
+  canDouble: boolean;
+  canSplit: boolean;
   result: BlackjackRoundResult | null;
   payout: number;
   balance: number;
@@ -66,16 +83,46 @@ export function startBlackjackRound(
   });
 }
 
-export function hitBlackjack(userId: string): Promise<BlackjackRound> {
+export function hitBlackjack(
+  userId: string,
+  idempotencyKey: string,
+): Promise<BlackjackRound> {
   return apiRequest<BlackjackRound>('/blackjack/hit', {
     method: 'POST',
     userId,
+    idempotencyKey,
   });
 }
 
-export function standBlackjack(userId: string): Promise<BlackjackRound> {
+export function standBlackjack(
+  userId: string,
+  idempotencyKey: string,
+): Promise<BlackjackRound> {
   return apiRequest<BlackjackRound>('/blackjack/stand', {
     method: 'POST',
     userId,
+    idempotencyKey,
+  });
+}
+
+export function doubleBlackjack(
+  userId: string,
+  idempotencyKey: string,
+): Promise<BlackjackRound> {
+  return apiRequest<BlackjackRound>('/blackjack/double', {
+    method: 'POST',
+    userId,
+    idempotencyKey,
+  });
+}
+
+export function splitBlackjack(
+  userId: string,
+  idempotencyKey: string,
+): Promise<BlackjackRound> {
+  return apiRequest<BlackjackRound>('/blackjack/split', {
+    method: 'POST',
+    userId,
+    idempotencyKey,
   });
 }

@@ -9,13 +9,17 @@ export type {
   WalletHistoryItem,
 } from './wallet';
 export {
+  doubleBlackjack,
   fetchBlackjackRound,
   hitBlackjack,
+  splitBlackjack,
   standBlackjack,
   startBlackjackRound,
 } from './blackjack';
 export type {
   BlackjackCard,
+  BlackjackHand,
+  BlackjackHandStatus,
   BlackjackRound,
   BlackjackRoundResponse,
   BlackjackRoundResult,
@@ -23,4 +27,11 @@ export type {
   CardRank,
   CardSuit,
 } from './blackjack';
+export { fetchSlotsSpin, spinSlots } from './slots';
+export type {
+  SlotSymbol,
+  SlotsSpin,
+  SlotsSpinResponse,
+  SlotsSpinResult,
+} from './slots';
 export { ApiError } from './http';

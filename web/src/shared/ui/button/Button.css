@@ -9,6 +9,7 @@
   font: inherit;
   font-weight: 600;
   letter-spacing: 0.04em;
+  text-decoration: none;
   cursor: pointer;
   transition:
     transform 0.16s ease,

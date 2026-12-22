@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '../../../shared/ui/button';
 import './Header.css';
 
 const navItems = [
-  { href: '#lobby', label: 'Лобби' },
-  { href: '#games', label: 'Игры' },
-  { href: '#wallet', label: 'Кошелёк' },
+  { to: '/', label: 'Лобби' },
+  { to: '/#games', label: 'Игры' },
+  { to: '/#wallet', label: 'Кошелёк' },
 ] as const;
 
 type HeaderProps = {
@@ -14,7 +15,6 @@ type HeaderProps = {
   pending: boolean;
   onLogin: () => void;
   onLogout: () => void;
-  onHome?: () => void;
 };
 
 export function Header({
@@ -23,7 +23,6 @@ export function Header({
   pending,
   onLogin,
   onLogout,
-  onHome,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const loggedIn = playerName !== null;
@@ -32,20 +31,10 @@ export function Header({
     <header className="site-header">
       <div className="site-header__inner">
         <div className="site-header__bar">
-          <a
-            className="brand"
-            href="#lobby"
-            onClick={(event) => {
-              if (!onHome) {
-                return;
-              }
-              event.preventDefault();
-              onHome();
-            }}
-          >
+          <Link className="brand" to="/">
             <span className="brand__mark" aria-hidden="true" />
             <span className="brand__name">igaming-demo</span>
-          </a>
+          </Link>
 
           <p className="site-header__badge">18+ · play money</p>
 
@@ -68,20 +57,13 @@ export function Header({
         >
           <nav className="site-nav" aria-label="Разделы демо">
             {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(event) => {
-                  setMenuOpen(false);
-                  if (!onHome) {
-                    return;
-                  }
-                  event.preventDefault();
-                  onHome();
-                }}
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 

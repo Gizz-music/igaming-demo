@@ -17,6 +17,32 @@ type ErrorBody = {
   message: string;
 };
 
+async function createAccount(app: INestApplication<App>): Promise<DemoAccount> {
+  const created = await request(app.getHttpServer()).post('/auth/demo');
+  return created.body as DemoAccount;
+}
+
+async function startUntilPlayerTurn(
+  app: INestApplication<App>,
+  userId: string,
+  bet: number,
+): Promise<BlackjackRoundView> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const started = await request(app.getHttpServer())
+      .post('/blackjack/round')
+      .set('X-User-Id', userId)
+      .set('Idempotency-Key', `e2e-bj-turn-${userId}-${attempt}`)
+      .send({ bet })
+      .expect(200);
+    const round = started.body as BlackjackRoundView;
+    if (round.status === 'player_turn') {
+      return round;
+    }
+  }
+
+  throw new Error('Не удалось получить player_turn');
+}
+
 describe('Blackjack (e2e)', () => {
   let app: INestApplication<App>;
 
@@ -35,10 +61,7 @@ describe('Blackjack (e2e)', () => {
   });
 
   it('plays a round, hides the dealer hole card and updates the wallet', async () => {
-    const created = await request(app.getHttpServer())
-      .post('/auth/demo')
-      .expect(201);
-    const account = created.body as DemoAccount;
+    const account = await createAccount(app);
     const bet = 50;
 
     await request(app.getHttpServer())
@@ -78,8 +101,16 @@ describe('Blackjack (e2e)', () => {
       const stood = await request(app.getHttpServer())
         .post('/blackjack/stand')
         .set('X-User-Id', account.userId)
+        .set('Idempotency-Key', `e2e-bj-stand-${account.userId}`)
         .expect(200);
       round = stood.body as BlackjackRoundView;
+    } else {
+      expect(round.status).toBe('finished');
+      expect(round.dealerHoleHidden).toBe(false);
+      expect(round.dealerCards.length).toBeGreaterThanOrEqual(2);
+      expect(['player_blackjack', 'dealer_win', 'push']).toContain(
+        round.result,
+      );
     }
 
     expect(round.status).toBe('finished');
@@ -119,6 +150,77 @@ describe('Blackjack (e2e)', () => {
     }
   });
 
+  it('hides the hole card until player_turn ends and reveals it after a bust', async () => {
+    const account = await createAccount(app);
+    const open = await startUntilPlayerTurn(app, account.userId, MIN_BET);
+
+    expect(open.dealerHoleHidden).toBe(true);
+    expect(open.dealerCards).toHaveLength(1);
+
+    let round = open;
+    let hitIndex = 0;
+    while (round.status === 'player_turn' && round.playerScore < 12) {
+      const hit = await request(app.getHttpServer())
+        .post('/blackjack/hit')
+        .set('X-User-Id', account.userId)
+        .set('Idempotency-Key', `e2e-bj-hit-${account.userId}-${hitIndex}`)
+        .expect(200);
+      round = hit.body as BlackjackRoundView;
+      hitIndex += 1;
+    }
+
+    if (round.status === 'player_turn') {
+      const stood = await request(app.getHttpServer())
+        .post('/blackjack/stand')
+        .set('X-User-Id', account.userId)
+        .set('Idempotency-Key', `e2e-bj-stand-hole-${account.userId}`)
+        .expect(200);
+      round = stood.body as BlackjackRoundView;
+    }
+
+    expect(round.status).toBe('finished');
+    expect(round.dealerHoleHidden).toBe(false);
+    expect(round.dealerCards.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('replays hit with the same idempotency key', async () => {
+    const account = await createAccount(app);
+    await startUntilPlayerTurn(app, account.userId, MIN_BET);
+    const key = `e2e-bj-hit-idem-${account.userId}`;
+
+    const first = await request(app.getHttpServer())
+      .post('/blackjack/hit')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', key)
+      .expect(200);
+    const second = await request(app.getHttpServer())
+      .post('/blackjack/hit')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', key)
+      .expect(200);
+
+    expect(second.body).toEqual(first.body);
+  });
+
+  it('doubles the bet, draws one card and finishes the round', async () => {
+    const account = await createAccount(app);
+    const open = await startUntilPlayerTurn(app, account.userId, MIN_BET);
+    expect(open.canDouble).toBe(true);
+
+    const doubled = await request(app.getHttpServer())
+      .post('/blackjack/double')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', `e2e-bj-double-${account.userId}`)
+      .expect(200);
+    const round = doubled.body as BlackjackRoundView;
+
+    expect(round.status).toBe('finished');
+    expect(round.playerCards).toHaveLength(3);
+    expect(round.hands[0].bet).toBe(MIN_BET * 2);
+    expect(round.dealerHoleHidden).toBe(false);
+    expect(round.balance).toBe(STARTING_CHIPS - MIN_BET * 2 + round.payout);
+  });
+
   it('replays the same start with the same idempotency key', async () => {
     const created = await request(app.getHttpServer()).post('/auth/demo');
     const account = created.body as DemoAccount;
@@ -143,17 +245,69 @@ describe('Blackjack (e2e)', () => {
     expect((second.body as BlackjackRoundView).balance).toBe(
       (first.body as BlackjackRoundView).balance,
     );
+
+    const conflict = await request(app.getHttpServer())
+      .post('/blackjack/round')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', key)
+      .send({ bet: MIN_BET + 10 })
+      .expect(409);
+    expect((conflict.body as ErrorBody).code).toBe('IDEMPOTENCY_CONFLICT');
   });
 
   it('rejects blackjack without a demo session', async () => {
-    const response = await request(app.getHttpServer())
+    const round = await request(app.getHttpServer())
       .get('/blackjack/round')
       .expect(401);
-
-    expect(response.body).toEqual({
+    expect(round.body).toEqual({
       code: 'UNAUTHORIZED',
       message: 'Нужен демо-вход',
     });
+
+    const hit = await request(app.getHttpServer())
+      .post('/blackjack/hit')
+      .expect(401);
+    expect(hit.body).toEqual({
+      code: 'UNAUTHORIZED',
+      message: 'Нужен демо-вход',
+    });
+  });
+
+  it('rejects a start when the wallet cannot cover the bet', async () => {
+    const account = await createAccount(app);
+    let balance = STARTING_CHIPS;
+
+    for (let attempt = 0; attempt < 80 && balance >= MIN_BET; attempt += 1) {
+      const bet = Math.min(MAX_BET, Math.max(MIN_BET, balance));
+      const started = await request(app.getHttpServer())
+        .post('/blackjack/round')
+        .set('X-User-Id', account.userId)
+        .set('Idempotency-Key', `e2e-bj-drain-${account.userId}-${attempt}`)
+        .send({ bet: Math.min(bet, MAX_BET) })
+        .expect(200);
+      let round = started.body as BlackjackRoundView;
+
+      if (round.status === 'player_turn') {
+        const stood = await request(app.getHttpServer())
+          .post('/blackjack/stand')
+          .set('X-User-Id', account.userId)
+          .set(
+            'Idempotency-Key',
+            `e2e-bj-drain-stand-${account.userId}-${attempt}`,
+          )
+          .expect(200);
+        round = stood.body as BlackjackRoundView;
+      }
+
+      balance = round.balance;
+    }
+
+    const response = await request(app.getHttpServer())
+      .post('/blackjack/round')
+      .set('X-User-Id', account.userId)
+      .send({ bet: MIN_BET })
+      .expect(409);
+    expect((response.body as ErrorBody).code).toBe('INSUFFICIENT_FUNDS');
   });
 
   it('rejects an invalid bet', async () => {
