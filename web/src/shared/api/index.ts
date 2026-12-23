@@ -34,4 +34,13 @@ export type {
   SlotsSpinResponse,
   SlotsSpinResult,
 } from './slots';
+export { fetchRouletteSpin, spinRoulette } from './roulette';
+export type {
+  RouletteBet,
+  RouletteBetKind,
+  RoulettePocketColor,
+  RouletteSpin,
+  RouletteSpinResponse,
+  RouletteSpinResult,
+} from './roulette';
 export { ApiError } from './http';

@@ -70,8 +70,3 @@
 .activity-card .ui-button {
   margin-top: auto;
 }
-
-.activity-card__hint {
-  color: var(--warn);
-  font-size: 0.85rem;
-}

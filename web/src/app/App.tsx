@@ -9,6 +9,7 @@ import {
 import { useDemoSession } from '../features/demo-session';
 import { BlackjackPage } from '../pages/blackjack';
 import { HomePage } from '../pages/home';
+import { RoulettePage } from '../pages/roulette';
 import { SlotsPage } from '../pages/slots';
 import './styles/global.css';
 
@@ -60,6 +61,7 @@ function AppRoutes() {
       />
       <Route path="/blackjack" element={<BlackjackPage {...pageProps} />} />
       <Route path="/slots" element={<SlotsPage {...pageProps} />} />
+      <Route path="/roulette" element={<RoulettePage {...pageProps} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
