@@ -78,10 +78,18 @@ export function useSlots(
       onBalanceChange(next.balance);
     } catch (err) {
       setError(errorMessage(err));
+      if (err instanceof ApiError) {
+        spinKey.current = null;
+      }
     } finally {
       setBusy(false);
     }
   }, [bet, onBalanceChange, userId]);
+
+  const changeBet = useCallback((nextBet: number) => {
+    spinKey.current = null;
+    setBet(nextBet);
+  }, []);
 
   return {
     spin: userId && loadedUserId === userId ? spin : null,
@@ -90,7 +98,7 @@ export function useSlots(
     error: loadedUserId === userId ? error : null,
     minBet: MIN_BET,
     maxBet: MAX_BET,
-    setBet,
+    setBet: changeBet,
     play,
   };
 }

@@ -9,8 +9,8 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { DemoAuthGuard, type DemoRequest } from '../auth/demo-auth.guard';
+import { requireIdempotencyKey } from '../common/require-idempotency-key';
 import { SpinDto } from './dto/spin.dto';
 import { SlotsService } from './slots.service';
 
@@ -34,7 +34,7 @@ export class SlotsController {
     return this.slotsService.spin(
       request.userId,
       dto,
-      idempotencyKey?.trim() || randomUUID(),
+      requireIdempotencyKey(idempotencyKey),
     );
   }
 }

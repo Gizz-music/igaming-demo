@@ -36,6 +36,7 @@ npm run dev:web
 - Кошелёк: `GET /wallet/balance`, `POST /wallet/topup`, `GET /wallet/history`
 - Блэкджек: `GET /blackjack/round`, `POST /blackjack/round`, `POST /blackjack/hit`, `POST /blackjack/stand`, `POST /blackjack/double`, `POST /blackjack/split`
 - Слоты: `GET /slots/spin`, `POST /slots/spin`
-- Web: http://localhost:5173 — лобби `/`, блэкджек `/blackjack`, слоты `/slots`
+- Мутирующие игровые запросы (`POST` блэкджека и `POST /slots/spin`) требуют заголовок `Idempotency-Key`. Без него API отвечает `400` и `{ "code": "IDEMPOTENCY_KEY_REQUIRED", "message": "..." }`
+- Web: http://localhost:5173 — лобби `/`, блэкджек `/blackjack`, слоты `/slots`. Неизвестный путь ведёт на `/`
 
 Остановить Postgres: `npm run db:down`.

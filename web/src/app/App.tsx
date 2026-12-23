@@ -1,5 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
 import { useDemoSession } from '../features/demo-session';
 import { BlackjackPage } from '../pages/blackjack';
 import { HomePage } from '../pages/home';
@@ -54,6 +60,7 @@ function AppRoutes() {
       />
       <Route path="/blackjack" element={<BlackjackPage {...pageProps} />} />
       <Route path="/slots" element={<SlotsPage {...pageProps} />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

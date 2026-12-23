@@ -9,8 +9,8 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { DemoAuthGuard, type DemoRequest } from '../auth/demo-auth.guard';
+import { requireIdempotencyKey } from '../common/require-idempotency-key';
 import { BlackjackService } from './blackjack.service';
 import { StartRoundDto } from './dto/start-round.dto';
 
@@ -34,7 +34,7 @@ export class BlackjackController {
     return this.blackjackService.startRound(
       request.userId,
       dto,
-      this.readKey(idempotencyKey),
+      requireIdempotencyKey(idempotencyKey),
     );
   }
 
@@ -46,7 +46,7 @@ export class BlackjackController {
   ) {
     return this.blackjackService.hit(
       request.userId,
-      this.readKey(idempotencyKey),
+      requireIdempotencyKey(idempotencyKey),
     );
   }
 
@@ -58,7 +58,7 @@ export class BlackjackController {
   ) {
     return this.blackjackService.stand(
       request.userId,
-      this.readKey(idempotencyKey),
+      requireIdempotencyKey(idempotencyKey),
     );
   }
 
@@ -70,7 +70,7 @@ export class BlackjackController {
   ) {
     return this.blackjackService.double(
       request.userId,
-      this.readKey(idempotencyKey),
+      requireIdempotencyKey(idempotencyKey),
     );
   }
 
@@ -82,11 +82,7 @@ export class BlackjackController {
   ) {
     return this.blackjackService.split(
       request.userId,
-      this.readKey(idempotencyKey),
+      requireIdempotencyKey(idempotencyKey),
     );
-  }
-
-  private readKey(idempotencyKey?: string): string {
-    return idempotencyKey?.trim() || randomUUID();
   }
 }

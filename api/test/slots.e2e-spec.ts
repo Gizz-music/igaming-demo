@@ -4,13 +4,14 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/common/configure-app';
-import { MAX_BET, MIN_BET } from '../src/slots/slots.constants';
+import { MIN_BET } from '../src/slots/slots.constants';
 import type {
   SlotsSpinResponse,
   SlotsSpinView,
 } from '../src/slots/slots.types';
 import { STARTING_CHIPS } from '../src/wallet/wallet.constants';
 import type { DemoAccount, WalletHistory } from '../src/wallet/wallet.types';
+import { setWalletBalance } from './set-wallet-balance';
 
 type ErrorBody = {
   code: string;
@@ -96,6 +97,23 @@ describe('Slots (e2e)', () => {
     }
   });
 
+  it('rejects a spin without Idempotency-Key', async () => {
+    const created = await request(app.getHttpServer()).post('/auth/demo');
+    const account = created.body as DemoAccount;
+
+    const response = await request(app.getHttpServer())
+      .post('/slots/spin')
+      .set('X-User-Id', account.userId)
+      .send({ bet: MIN_BET })
+      .expect(400);
+
+    const error = response.body as ErrorBody;
+    expect(error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
+    expect(typeof error.message).toBe('string');
+    expect(error).not.toHaveProperty('stack');
+    expect(Object.keys(error).sort()).toEqual(['code', 'message']);
+  });
+
   it('rejects slots without a demo session', async () => {
     const response = await request(app.getHttpServer())
       .post('/slots/spin')
@@ -111,21 +129,12 @@ describe('Slots (e2e)', () => {
   it('rejects a spin when the wallet cannot cover the bet', async () => {
     const created = await request(app.getHttpServer()).post('/auth/demo');
     const account = created.body as DemoAccount;
-    let balance = STARTING_CHIPS;
-
-    for (let attempt = 0; attempt < 80 && balance >= MIN_BET; attempt += 1) {
-      const spun = await request(app.getHttpServer())
-        .post('/slots/spin')
-        .set('X-User-Id', account.userId)
-        .set('Idempotency-Key', `e2e-slots-drain-${account.userId}-${attempt}`)
-        .send({ bet: Math.min(MAX_BET, Math.max(MIN_BET, balance)) })
-        .expect(200);
-      balance = (spun.body as SlotsSpinView).balance;
-    }
+    await setWalletBalance(app, account.userId, MIN_BET - 1);
 
     const response = await request(app.getHttpServer())
       .post('/slots/spin')
       .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', `e2e-slots-funds-${account.userId}`)
       .send({ bet: MIN_BET })
       .expect(409);
     expect((response.body as ErrorBody).code).toBe('INSUFFICIENT_FUNDS');
