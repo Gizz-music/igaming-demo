@@ -41,3 +41,12 @@ npm run dev:web
 - Web: http://localhost:5173 — лобби `/`, блэкджек `/blackjack`, слоты `/slots`, рулетка `/roulette`. Неизвестный путь ведёт на `/`
 
 Остановить Postgres: `npm run db:down`.
+
+## CI
+
+На push в `main` и на pull request GitHub Actions прогоняет те же проверки, что и локально:
+
+- `web`: `npm ci`, lint, production-сборка;
+- `api`: `npm ci`, lint без автоправок, unit-тесты, сборка, миграции и e2e на PostgreSQL 16.
+
+Локально lint API без `--fix`: `npm run lint:ci --prefix api`.
