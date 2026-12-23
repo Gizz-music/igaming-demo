@@ -12,7 +12,7 @@
 
 ## Запуск окружения
 
-Нужны Node.js 22+, Docker Desktop и копия env-файла:
+Нужны Node.js 24+, Docker Desktop и копия env-файла:
 
 ```bash
 copy .env.example .env
