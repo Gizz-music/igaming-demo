@@ -101,6 +101,40 @@ describe('Roulette (e2e)', () => {
     }
   });
 
+  it('rejects the same idempotency key with a different bet body', async () => {
+    const created = await request(app.getHttpServer()).post('/auth/demo');
+    const account = created.body as DemoAccount;
+    const key = `e2e-roulette-conflict-${account.userId}`;
+
+    await request(app.getHttpServer())
+      .post('/roulette/spin')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', key)
+      .send({ bet: MIN_BET, kind: 'straight', number: 7 })
+      .expect(200);
+
+    const conflicts = [
+      { bet: MIN_BET + 10, kind: 'straight', number: 7 },
+      { bet: MIN_BET, kind: 'red' },
+      { bet: MIN_BET, kind: 'straight', number: 8 },
+    ];
+
+    for (const body of conflicts) {
+      const response = await request(app.getHttpServer())
+        .post('/roulette/spin')
+        .set('X-User-Id', account.userId)
+        .set('Idempotency-Key', key)
+        .send(body)
+        .expect(409);
+      const error = response.body as ErrorBody;
+      expect(error.code).toBe('IDEMPOTENCY_CONFLICT');
+      expect(typeof error.message).toBe('string');
+      expect(error.message.length).toBeGreaterThan(0);
+      expect(error).not.toHaveProperty('stack');
+      expect(Object.keys(error).sort()).toEqual(['code', 'message']);
+    }
+  });
+
   it('rejects a spin without Idempotency-Key', async () => {
     const created = await request(app.getHttpServer()).post('/auth/demo');
     const account = created.body as DemoAccount;

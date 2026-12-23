@@ -101,6 +101,12 @@
   background: rgba(184, 255, 60, 0.08);
 }
 
+.roulette-table__result--lose {
+  border-color: rgba(255, 93, 115, 0.4);
+  color: var(--danger);
+  background: rgba(255, 93, 115, 0.08);
+}
+
 .roulette-bets {
   display: grid;
   gap: 0.75rem;

@@ -94,7 +94,14 @@ export function RouletteTable({
       </div>
 
       {spin && (
-        <p className="roulette-table__result" role="status">
+        <p
+          className={
+            spin.result === 'lose'
+              ? 'roulette-table__result roulette-table__result--lose'
+              : 'roulette-table__result'
+          }
+          role="status"
+        >
           {placedBetLabel({ kind: spin.kind, number: spin.number })} ·{' '}
           {spinResultLabel(spin.result)}
           {spin.payout > 0 ? ` · +${spin.payout}` : ''}

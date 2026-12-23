@@ -1,5 +1,6 @@
 import {
   EVEN_MONEY_PAYOUT_MULTIPLIER,
+  RED_POCKETS,
   STRAIGHT_PAYOUT_MULTIPLIER,
 } from './roulette.constants';
 import {
@@ -19,6 +20,11 @@ describe('roulette rules', () => {
     expect(pocketColor(0)).toBe('green');
     expect(pocketColor(1)).toBe('red');
     expect(pocketColor(2)).toBe('black');
+    expect(RED_POCKETS).toHaveLength(18);
+    for (const pocket of RED_POCKETS) {
+      expect(pocketColor(pocket)).toBe('red');
+      expect(isWinningBet('red', null, pocket)).toBe(true);
+    }
   });
 
   it('pays a straight hit and misses a different pocket', () => {
@@ -62,7 +68,27 @@ describe('roulette rules', () => {
       payout: 10 * EVEN_MONEY_PAYOUT_MULTIPLIER,
     });
     expect(isWinningBet('red', null, 0)).toBe(false);
+    expect(isWinningBet('black', null, 0)).toBe(false);
+    expect(isWinningBet('odd', null, 0)).toBe(false);
+    expect(isWinningBet('low', null, 0)).toBe(false);
+    expect(isWinningBet('high', null, 0)).toBe(false);
     expect(settleSpin('even', null, 0, 10)).toEqual({
+      result: 'lose',
+      payout: 0,
+    });
+    expect(settleSpin('black', null, 0, 10)).toEqual({
+      result: 'lose',
+      payout: 0,
+    });
+    expect(settleSpin('odd', null, 0, 10)).toEqual({
+      result: 'lose',
+      payout: 0,
+    });
+    expect(settleSpin('low', null, 0, 10)).toEqual({
+      result: 'lose',
+      payout: 0,
+    });
+    expect(settleSpin('high', null, 0, 10)).toEqual({
       result: 'lose',
       payout: 0,
     });
