@@ -106,6 +106,33 @@ describe('BlackjackService split', () => {
     expect(split.balance).toBe(STARTING_CHIPS - 100);
     expect(split.canSplit).toBe(false);
     expect(split).not.toHaveProperty('remainingDeck');
+
+    const stoodFirst = await blackjackService.stand(
+      account.userId,
+      `split-pair-stand-1-${account.userId}`,
+    );
+    expect(stoodFirst.status).toBe('player_turn');
+    expect(stoodFirst.activeHandIndex).toBe(1);
+    expect(stoodFirst.dealerHoleHidden).toBe(true);
+    expect(stoodFirst.hands[0].status).toBe('stood');
+    expect(stoodFirst.hands[1].status).toBe('playing');
+    expect(stoodFirst).not.toHaveProperty('remainingDeck');
+
+    const finished = await blackjackService.stand(
+      account.userId,
+      `split-pair-stand-2-${account.userId}`,
+    );
+    expect(finished.status).toBe('finished');
+    expect(finished.dealerHoleHidden).toBe(false);
+    expect(finished.dealerCards).toEqual([
+      card('10', 'clubs'),
+      card('9', 'clubs'),
+    ]);
+    expect(finished.hands[0].result).toBe('dealer_win');
+    expect(finished.hands[1].result).toBe('dealer_win');
+    expect(finished.payout).toBe(0);
+    expect(finished.balance).toBe(STARTING_CHIPS - 100);
+    expect(finished).not.toHaveProperty('remainingDeck');
   });
 
   it('splits aces, stands both hands and finishes the round', async () => {

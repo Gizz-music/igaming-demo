@@ -3,7 +3,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { createDeck } from '../src/blackjack/blackjack.rules';
 import type {
+  BlackjackCard,
   BlackjackRoundResponse,
   BlackjackRoundView,
 } from '../src/blackjack/blackjack.types';
@@ -12,6 +14,19 @@ import { configureApp } from '../src/common/configure-app';
 import { STARTING_CHIPS } from '../src/wallet/wallet.constants';
 import type { DemoAccount, WalletHistory } from '../src/wallet/wallet.types';
 import { setWalletBalance } from './set-wallet-balance';
+
+const shuffleDeckMock = jest.fn<BlackjackCard[], [BlackjackCard[]]>();
+
+jest.mock('../src/blackjack/blackjack.rules', () => {
+  const actual = jest.requireActual<
+    typeof import('../src/blackjack/blackjack.rules')
+  >('../src/blackjack/blackjack.rules');
+  return {
+    ...actual,
+    shuffleDeck: (deck: BlackjackCard[]): BlackjackCard[] =>
+      shuffleDeckMock(deck),
+  };
+});
 
 type ErrorBody = {
   code: string;
@@ -23,8 +38,34 @@ async function createAccount(app: INestApplication<App>): Promise<DemoAccount> {
   return created.body as DemoAccount;
 }
 
+function card(
+  rank: BlackjackCard['rank'],
+  suit: BlackjackCard['suit'],
+): BlackjackCard {
+  return { rank, suit };
+}
+
+function cardKey(item: BlackjackCard): string {
+  return `${item.rank}${item.suit}`;
+}
+
+function stackedDeck(dealSequence: BlackjackCard[]): BlackjackCard[] {
+  const used = new Set(dealSequence.map(cardKey));
+  const rest = createDeck().filter((item) => !used.has(cardKey(item)));
+  return [...rest, ...[...dealSequence].reverse()];
+}
+
 function expectNoRemainingDeck(body: unknown) {
-  expect(JSON.stringify(body)).not.toContain('remainingDeck');
+  expect(body).not.toHaveProperty('remainingDeck');
+
+  const round =
+    body && typeof body === 'object' && 'round' in body
+      ? (body as BlackjackRoundResponse).round
+      : undefined;
+
+  if (round) {
+    expect(round).not.toHaveProperty('remainingDeck');
+  }
 }
 
 function expectApiError(body: unknown, code: string) {
@@ -73,6 +114,17 @@ describe('Blackjack (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  beforeEach(() => {
+    shuffleDeckMock.mockReset();
+    shuffleDeckMock.mockImplementation((deck) =>
+      jest
+        .requireActual<typeof import('../src/blackjack/blackjack.rules')>(
+          '../src/blackjack/blackjack.rules',
+        )
+        .shuffleDeck(deck),
+    );
   });
 
   it('plays a round, hides the dealer hole card and updates the wallet', async () => {
@@ -171,42 +223,41 @@ describe('Blackjack (e2e)', () => {
 
   it('reveals the dealer hole card after a player bust', async () => {
     const account = await createAccount(app);
+    shuffleDeckMock.mockReturnValue(
+      stackedDeck([
+        card('10', 'hearts'),
+        card('9', 'clubs'),
+        card('6', 'diamonds'),
+        card('8', 'spades'),
+        card('K', 'hearts'),
+      ]),
+    );
 
-    for (let attempt = 0; attempt < 40; attempt += 1) {
-      let round = await startUntilPlayerTurn(
-        app,
-        account.userId,
-        MIN_BET,
-        `e2e-bj-bust-start-${account.userId}-${attempt}`,
-      );
-      expect(round.dealerHoleHidden).toBe(true);
-      expect(round.dealerCards).toHaveLength(1);
+    const started = await request(app.getHttpServer())
+      .post('/blackjack/round')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', `e2e-bj-bust-start-${account.userId}`)
+      .send({ bet: MIN_BET })
+      .expect(200);
+    let round = started.body as BlackjackRoundView;
+    expectNoRemainingDeck(round);
+    expect(round.status).toBe('player_turn');
+    expect(round.dealerHoleHidden).toBe(true);
+    expect(round.dealerCards).toHaveLength(1);
 
-      let hitIndex = 0;
-      while (round.status === 'player_turn') {
-        const hit = await request(app.getHttpServer())
-          .post('/blackjack/hit')
-          .set('X-User-Id', account.userId)
-          .set(
-            'Idempotency-Key',
-            `e2e-bj-bust-${account.userId}-${attempt}-${hitIndex}`,
-          )
-          .expect(200);
-        round = hit.body as BlackjackRoundView;
-        expectNoRemainingDeck(round);
-        hitIndex += 1;
-      }
+    const hit = await request(app.getHttpServer())
+      .post('/blackjack/hit')
+      .set('X-User-Id', account.userId)
+      .set('Idempotency-Key', `e2e-bj-bust-${account.userId}`)
+      .expect(200);
+    round = hit.body as BlackjackRoundView;
+    expectNoRemainingDeck(round);
 
-      if (round.playerScore > 21) {
-        expect(round.status).toBe('finished');
-        expect(round.dealerHoleHidden).toBe(false);
-        expect(round.dealerCards.length).toBeGreaterThanOrEqual(2);
-        expect(round.result).toBe('dealer_win');
-        return;
-      }
-    }
-
-    throw new Error('Не удалось получить bust');
+    expect(round.playerScore).toBeGreaterThan(21);
+    expect(round.status).toBe('finished');
+    expect(round.dealerHoleHidden).toBe(false);
+    expect(round.dealerCards.length).toBeGreaterThanOrEqual(2);
+    expect(round.result).toBe('dealer_win');
   });
 
   it('replays hit with the same idempotency key', async () => {
@@ -329,6 +380,18 @@ describe('Blackjack (e2e)', () => {
       .set('Idempotency-Key', '   ')
       .expect(400);
     expectApiError(stand.body, 'IDEMPOTENCY_KEY_REQUIRED');
+
+    const doubled = await request(app.getHttpServer())
+      .post('/blackjack/double')
+      .set('X-User-Id', account.userId)
+      .expect(400);
+    expectApiError(doubled.body, 'IDEMPOTENCY_KEY_REQUIRED');
+
+    const split = await request(app.getHttpServer())
+      .post('/blackjack/split')
+      .set('X-User-Id', account.userId)
+      .expect(400);
+    expectApiError(split.body, 'IDEMPOTENCY_KEY_REQUIRED');
   });
 
   it('rejects blackjack without a demo session', async () => {
