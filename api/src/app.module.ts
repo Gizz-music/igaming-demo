@@ -7,6 +7,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { BlackjackModule } from './blackjack/blackjack.module';
+import { ConsultantModule } from './consultant/consultant.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { RouletteModule } from './roulette/roulette.module';
@@ -23,6 +24,7 @@ import { WalletModule } from './wallet/wallet.module';
     OutboxModule.forRoot(),
     HealthModule,
     AuthModule,
+    ConsultantModule,
     WalletModule,
     BlackjackModule,
     SlotsModule,
