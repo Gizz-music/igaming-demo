@@ -1,5 +1,6 @@
 import type { DemoAccount, WalletHistoryItem } from '../../../shared/api';
 import { ActivityBoard } from '../../../widgets/activity-board';
+import { ConsultantChat } from '../../../widgets/consultant-chat';
 import { Footer } from '../../../widgets/footer';
 import { Header } from '../../../widgets/header';
 import { HealthStatus } from '../../../widgets/health-status';
@@ -69,6 +70,7 @@ export function HomePage({
         />
       </main>
       <Footer />
+      <ConsultantChat />
     </div>
   );
 }
