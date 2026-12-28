@@ -43,4 +43,6 @@ export type {
   RouletteSpinResponse,
   RouletteSpinResult,
 } from './roulette';
+export { askConsultant } from './consultant';
+export type { ConsultantAskResponse } from './consultant';
 export { ApiError } from './http';

@@ -99,6 +99,15 @@
   color: var(--text-strong);
 }
 
+.consultant-chat__error {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(255, 93, 115, 0.4);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: rgba(255, 93, 115, 0.08);
+  font-size: 0.88rem;
+}
+
 .consultant-chat__suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -114,10 +123,16 @@
   font-size: 0.78rem;
 }
 
-.consultant-chat__chip:hover,
+.consultant-chat__chip:hover:not(:disabled),
 .consultant-chat__close:hover {
   border-color: rgba(0, 229, 255, 0.5);
   color: var(--text-strong);
+}
+
+.consultant-chat__chip:disabled,
+.consultant-chat__input:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .consultant-chat__form {

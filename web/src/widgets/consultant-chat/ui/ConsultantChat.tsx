@@ -7,7 +7,8 @@ import { Button } from '../../../shared/ui/button';
 import './ConsultantChat.css';
 
 export function ConsultantChat() {
-  const { messages, send, maxQuestionLength } = useConsultantChat();
+  const { messages, send, pending, error, maxQuestionLength } =
+    useConsultantChat();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const panelId = useId();
@@ -39,7 +40,7 @@ export function ConsultantChat() {
     if (list) {
       list.scrollTop = list.scrollHeight;
     }
-  }, [messages, open]);
+  }, [messages, error, open]);
 
   useEffect(() => {
     if (!open) {
@@ -57,7 +58,11 @@ export function ConsultantChat() {
   }, [open]);
 
   function submitQuestion(question: string) {
-    send(question);
+    if (pending) {
+      return;
+    }
+
+    void send(question);
     setDraft('');
   }
 
@@ -108,12 +113,19 @@ export function ConsultantChat() {
           ))}
         </div>
 
+        {error && (
+          <p className="consultant-chat__error" role="alert">
+            {error}
+          </p>
+        )}
+
         <div className="consultant-chat__suggestions">
           {SUGGESTED_QUESTIONS.map((question) => (
             <button
               key={question}
               type="button"
               className="consultant-chat__chip"
+              disabled={pending}
               onClick={() => submitQuestion(question)}
             >
               {question}
@@ -134,9 +146,10 @@ export function ConsultantChat() {
               maxLength={maxQuestionLength}
               autoComplete="off"
               placeholder="Спросите про правила или демо"
+              disabled={pending}
               onChange={(event) => setDraft(event.target.value)}
             />
-            <Button type="submit" disabled={!draft.trim()}>
+            <Button type="submit" disabled={pending || !draft.trim()}>
               Спросить
             </Button>
           </div>
