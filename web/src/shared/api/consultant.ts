@@ -4,11 +4,17 @@ export type ConsultantAskResponse = {
   reply: string;
 };
 
-export function askConsultant(
+export async function askConsultant(
   question: string,
 ): Promise<ConsultantAskResponse> {
-  return apiRequest<ConsultantAskResponse>('/consultant/ask', {
+  const payload = await apiRequest<ConsultantAskResponse>('/consultant/ask', {
     method: 'POST',
     body: { question },
   });
+
+  if (typeof payload?.reply !== 'string' || !payload.reply.trim()) {
+    throw new Error('Не удалось получить ответ консультанта');
+  }
+
+  return payload;
 }

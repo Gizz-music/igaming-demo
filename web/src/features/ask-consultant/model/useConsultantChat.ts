@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ApiError, askConsultant } from '../../../shared/api';
-import { CONSULTANT_GREETING } from './stub-replies';
+import { CONSULTANT_GREETING } from './content';
 
 export type ConsultantMessage = {
   id: string;

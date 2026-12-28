@@ -78,6 +78,7 @@ export function ConsultantChat() {
         className="consultant-chat__panel"
         role="dialog"
         aria-labelledby={titleId}
+        aria-busy={pending}
         hidden={!open}
       >
         <header className="consultant-chat__head">
@@ -150,7 +151,7 @@ export function ConsultantChat() {
               onChange={(event) => setDraft(event.target.value)}
             />
             <Button type="submit" disabled={pending || !draft.trim()}>
-              Спросить
+              {pending ? 'Ждём ответ' : 'Спросить'}
             </Button>
           </div>
         </form>
