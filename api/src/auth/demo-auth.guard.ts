@@ -6,9 +6,7 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { ApiException } from '../common/api-exception';
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+import { verifyDemoToken } from './demo-session-token';
 
 export type DemoRequest = Request & { userId: string };
 
@@ -16,9 +14,10 @@ export type DemoRequest = Request & { userId: string };
 export class DemoAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<DemoRequest>();
-    const userId = request.header('x-user-id');
+    const token = readBearerToken(request.header('authorization'));
+    const userId = token ? verifyDemoToken(token) : null;
 
-    if (!userId || !UUID_PATTERN.test(userId)) {
+    if (!userId) {
       throw new ApiException(
         HttpStatus.UNAUTHORIZED,
         'UNAUTHORIZED',
@@ -29,4 +28,17 @@ export class DemoAuthGuard implements CanActivate {
     request.userId = userId;
     return true;
   }
+}
+
+function readBearerToken(header: string | undefined): string | undefined {
+  if (!header) {
+    return undefined;
+  }
+
+  const [scheme, token, extra] = header.split(' ');
+  if (scheme?.toLowerCase() !== 'bearer' || !token || extra) {
+    return undefined;
+  }
+
+  return token;
 }

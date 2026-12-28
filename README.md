@@ -32,8 +32,9 @@ npm run dev:web
 
 - API: http://localhost:3000
 - Health: http://localhost:3000/health
-- Демо-вход: `POST /auth/demo`
-- Консультант: `POST /consultant/ask`
+- Демо-вход: `POST /auth/demo` создаёт аккаунт и возвращает `token` вместе с `userId`, `displayName`, `walletId` и `balance`
+- Защищённые методы (`GET /auth/me`, кошелёк и игры) ждут заголовок `Authorization: Bearer <token>`
+- Консультант: `POST /consultant/ask` работает без сессии
 - Кошелёк: `GET /wallet/balance`, `POST /wallet/topup`, `GET /wallet/history`
 - Блэкджек: `GET /blackjack/round`, `POST /blackjack/round`, `POST /blackjack/hit`, `POST /blackjack/stand`, `POST /blackjack/double`, `POST /blackjack/split`
 - Слоты: `GET /slots/spin`, `POST /slots/spin`
