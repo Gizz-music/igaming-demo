@@ -10,7 +10,8 @@ import type {
   RouletteSpinView,
 } from '../src/roulette/roulette.types';
 import { STARTING_CHIPS } from '../src/wallet/wallet.constants';
-import type { DemoAccount, WalletHistory } from '../src/wallet/wallet.types';
+import type { WalletHistory } from '../src/wallet/wallet.types';
+import { bearer, createDemoSession } from './demo-session';
 import { setWalletBalance } from './set-wallet-balance';
 
 type ErrorBody = {
@@ -36,23 +37,20 @@ describe('Roulette (e2e)', () => {
   });
 
   it('spins, updates the wallet and replays the same idempotency key', async () => {
-    const created = await request(app.getHttpServer())
-      .post('/auth/demo')
-      .expect(201);
-    const account = created.body as DemoAccount;
+    const account = await createDemoSession(app);
     const bet = 50;
     const key = `e2e-roulette-${account.userId}`;
     const body = { bet, kind: 'red' };
 
     await request(app.getHttpServer())
       .get('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .expect(200)
       .expect({ spin: null, balance: STARTING_CHIPS });
 
     const first = await request(app.getHttpServer())
       .post('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .set('Idempotency-Key', key)
       .send(body)
       .expect(200);
@@ -67,7 +65,7 @@ describe('Roulette (e2e)', () => {
 
     const second = await request(app.getHttpServer())
       .post('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .set('Idempotency-Key', key)
       .send(body)
       .expect(200);
@@ -76,19 +74,19 @@ describe('Roulette (e2e)', () => {
 
     const current = await request(app.getHttpServer())
       .get('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .expect(200);
     expect((current.body as RouletteSpinResponse).spin?.id).toBe(spin.id);
 
     await request(app.getHttpServer())
       .get('/wallet/balance')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .expect(200)
       .expect({ balance: spin.balance });
 
     const historyResponse = await request(app.getHttpServer())
       .get('/wallet/history')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .expect(200);
     const history = historyResponse.body as WalletHistory;
     const betEntry = history.entries.find((entry) => entry.entryType === 'bet');
@@ -102,13 +100,12 @@ describe('Roulette (e2e)', () => {
   });
 
   it('rejects the same idempotency key with a different bet body', async () => {
-    const created = await request(app.getHttpServer()).post('/auth/demo');
-    const account = created.body as DemoAccount;
+    const account = await createDemoSession(app);
     const key = `e2e-roulette-conflict-${account.userId}`;
 
     await request(app.getHttpServer())
       .post('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .set('Idempotency-Key', key)
       .send({ bet: MIN_BET, kind: 'straight', number: 7 })
       .expect(200);
@@ -122,7 +119,7 @@ describe('Roulette (e2e)', () => {
     for (const body of conflicts) {
       const response = await request(app.getHttpServer())
         .post('/roulette/spin')
-        .set('X-User-Id', account.userId)
+        .set('Authorization', bearer(account.token))
         .set('Idempotency-Key', key)
         .send(body)
         .expect(409);
@@ -136,12 +133,11 @@ describe('Roulette (e2e)', () => {
   });
 
   it('rejects a spin without Idempotency-Key', async () => {
-    const created = await request(app.getHttpServer()).post('/auth/demo');
-    const account = created.body as DemoAccount;
+    const account = await createDemoSession(app);
 
     const response = await request(app.getHttpServer())
       .post('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .send({ bet: MIN_BET, kind: 'black' })
       .expect(400);
 
@@ -165,13 +161,12 @@ describe('Roulette (e2e)', () => {
   });
 
   it('rejects a spin when the wallet cannot cover the bet', async () => {
-    const created = await request(app.getHttpServer()).post('/auth/demo');
-    const account = created.body as DemoAccount;
+    const account = await createDemoSession(app);
     await setWalletBalance(app, account.userId, MIN_BET - 1);
 
     const response = await request(app.getHttpServer())
       .post('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .set('Idempotency-Key', `e2e-roulette-funds-${account.userId}`)
       .send({ bet: MIN_BET, kind: 'low' })
       .expect(409);
@@ -179,12 +174,11 @@ describe('Roulette (e2e)', () => {
   });
 
   it('rejects a straight bet without a pocket number', async () => {
-    const created = await request(app.getHttpServer()).post('/auth/demo');
-    const account = created.body as DemoAccount;
+    const account = await createDemoSession(app);
 
     const response = await request(app.getHttpServer())
       .post('/roulette/spin')
-      .set('X-User-Id', account.userId)
+      .set('Authorization', bearer(account.token))
       .set('Idempotency-Key', `e2e-roulette-straight-${account.userId}`)
       .send({ bet: MIN_BET, kind: 'straight' })
       .expect(400);

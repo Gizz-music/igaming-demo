@@ -48,6 +48,7 @@ jobs:
       DATABASE_URL: postgresql://igaming:igaming@localhost:5432/igaming
       PORT: 3000
       WEB_ORIGIN: http://localhost:5173
+      SESSION_SECRET: ci-demo-session-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -22,6 +22,10 @@ export type DemoAccount = {
   balance: number;
 };
 
+export type DemoSession = DemoAccount & {
+  token: string;
+};
+
 export type WalletEventPayload = {
   userId: string;
   walletId: string;

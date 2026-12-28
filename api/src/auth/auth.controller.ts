@@ -8,7 +8,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { WalletService } from '../wallet/wallet.service';
+import type { DemoSession } from '../wallet/wallet.types';
 import { DemoAuthGuard, type DemoRequest } from './demo-auth.guard';
+import { assertSessionSecret, signDemoToken } from './demo-session-token';
 
 @Controller('auth')
 export class AuthController {
@@ -16,8 +18,13 @@ export class AuthController {
 
   @Post('demo')
   @HttpCode(HttpStatus.CREATED)
-  createDemo() {
-    return this.walletService.createDemoAccount();
+  async createDemo(): Promise<DemoSession> {
+    assertSessionSecret();
+    const account = await this.walletService.createDemoAccount();
+    return {
+      ...account,
+      token: signDemoToken(account.userId),
+    };
   }
 
   @Get('me')
